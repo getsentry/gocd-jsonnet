@@ -4,10 +4,10 @@ Jsonnet libraries in `libs/` that generate GoCD pipelines for getsentry services
 
 ## Commands
 
-- `npm ci`: install the locked test and lint dependencies (Node.js 24.x recommended; see `package.json` for supported versions).
-- `make`: format with `jsonnetfmt`, lint with `jsonnet-lint`, and run the Vitest tests. Needs go-jsonnet on `PATH`.
-- `npm run lint`: Oxlint and Oxfmt checks. CI runs it, `make` does not.
-- `npm run lint:fix`: apply Oxlint fixes and Oxfmt formatting.
+- `devenv sync`: install mise and the tools pinned in `mise.toml`. Where mise is installed, `mise run setup` does the same.
+- `mise run test`: render the fixtures with `jsonnet` and compare them with the goldens, using `node --test`.
+- `mise run lint`: Oxlint, Oxfmt, `jsonnetfmt --test`, and `jsonnet-lint`. CI runs it.
+- `mise run fmt`: apply Oxlint fixes, Oxfmt formatting, and `jsonnetfmt`.
 
 ## Invariants
 

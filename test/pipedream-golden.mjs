@@ -1,9 +1,9 @@
-import { test } from "vitest";
+import { test } from "node:test";
 import {
   assert_testdata,
   assert_gocd_structure,
   get_fixtures,
-} from "./utils/testdata.js";
+} from "./utils/testdata.mjs";
 
 for (const filename of await get_fixtures("pipedream")) {
   test(`render ${filename} as multiple files`, async () => {

@@ -1,0 +1,37 @@
+min_version = "2026.12.5"
+
+[settings]
+minimum_release_age = "7d"
+
+[tools]
+go-jsonnet = "0.22.0"
+node = "24.24.0"
+"aqua:oxc-project/oxc/oxfmt" = "0.74.0"
+oxlint = "1.89.0"
+
+[vars]
+jsonnet_files = "libs/*.libsonnet test/testdata/fixtures/*/*.jsonnet"
+
+[tasks.setup]
+description = "Install the pinned tools"
+
+[tasks.test]
+description = "Render the fixtures and compare them with the goldens"
+run = ["node --test test/*.mjs"]
+
+[tasks.lint]
+description = "Check JavaScript, config, docs, and Jsonnet"
+run = [
+  "oxlint --deny-warnings",
+  "oxfmt --check",
+  "jsonnetfmt --test -- {{vars.jsonnet_files}}",
+  "jsonnet-lint -- {{vars.jsonnet_files}}",
+]
+
+[tasks.fmt]
+description = "Fix lint findings and format JavaScript, config, docs, and Jsonnet"
+run = [
+  "oxlint --deny-warnings --fix",
+  "oxfmt --write",
+  "jsonnetfmt -i -- {{vars.jsonnet_files}}",
+]

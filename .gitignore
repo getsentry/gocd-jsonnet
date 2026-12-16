@@ -1,8 +1,7 @@
-# developer environment:
-node_modules/
-
-# Ignore vendored dependencies
-vendor/
+# local environment:
+.env
+mise.local.toml
+mise.local.lock
 
 # dirty hacks:
 trash/

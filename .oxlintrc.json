@@ -1,6 +1,5 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["eslint", "vitest"],
+  "plugins": ["eslint"],
   "categories": {
     "correctness": "error"
   },
@@ -22,16 +21,6 @@
     "no-unused-vars": ["error", { "caughtErrors": "none" }],
     "no-var": "error",
     "no-eval": "error",
-    "default-case": "error",
-    "vitest/expect-expect": [
-      "error",
-      {
-        "assertFunctionNames": [
-          "expect",
-          "assert_testdata",
-          "assert_gocd_structure"
-        ]
-      }
-    ]
+    "default-case": "error"
   }
 }

@@ -1,18 +1,19 @@
-import { expect, test } from "vitest";
-import { render_fixture, get_fixture_content } from "./utils/testdata.js";
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { render_fixture, get_fixture_content } from "./utils/testdata.mjs";
 
 test("autodeploy: no trigger pipeline", async () => {
   const got = await render_fixture("pipedream/basic-autodeploy.jsonnet", false);
-  expect(got.pipelines["deploy-example"]).toBeFalsy();
+  assert.ok(!got.pipelines["deploy-example"]);
 });
 
 test("manual deploy: has trigger pipeline with correct materials", async () => {
   const got = await render_fixture("pipedream/basic-manual.jsonnet", false);
   const trigger = got.pipelines["deploy-example"];
 
-  expect(trigger).toBeTruthy();
-  expect(trigger.materials.init_repo).toBeTruthy();
-  expect(trigger.stages.length).toBe(1);
+  assert.ok(trigger);
+  assert.ok(trigger.materials.init_repo);
+  assert.equal(trigger.stages.length, 1);
 });
 
 test("generates pipeline per group in correct order", async () => {
@@ -23,11 +24,11 @@ test("generates pipeline per group in correct order", async () => {
   );
 
   // Should have s4s2, de, us, st (control/snty-tools excluded by default)
-  expect(pipelineNames.includes("deploy-example-s4s2")).toBe(true);
-  expect(pipelineNames.includes("deploy-example-de")).toBe(true);
-  expect(pipelineNames.includes("deploy-example-us")).toBe(true);
-  expect(pipelineNames.includes("deploy-example-st")).toBe(true);
-  expect(pipelineNames.includes("deploy-example-control")).toBe(false);
+  assert.equal(pipelineNames.includes("deploy-example-s4s2"), true);
+  assert.equal(pipelineNames.includes("deploy-example-de"), true);
+  assert.equal(pipelineNames.includes("deploy-example-us"), true);
+  assert.equal(pipelineNames.includes("deploy-example-st"), true);
+  assert.equal(pipelineNames.includes("deploy-example-control"), false);
 });
 
 test("multi-region group has parallel jobs for each region", async () => {
@@ -36,7 +37,7 @@ test("multi-region group has parallel jobs for each region", async () => {
   // st group has customer-1, customer-2, customer-7
   const st = got.pipelines["deploy-example-st"];
   const stJobs = Object.keys(st.stages[0].deploy.jobs);
-  expect(stJobs.sort()).toStrictEqual([
+  assert.deepEqual(stJobs.sort(), [
     "deploy-customer-1",
     "deploy-customer-2",
     "deploy-customer-7",
@@ -50,7 +51,7 @@ test("single-region group has one job", async () => {
   const deJobs = Object.keys(de.stages[0].deploy.jobs);
   // Single-region groups skip the auto-suffix since pipeline_fn is called
   // once and the user-emitted job names are already unique.
-  expect(deJobs).toStrictEqual(["deploy"]);
+  assert.deepEqual(deJobs, ["deploy"]);
 });
 
 test("serial mode: pipelines chain sequentially", async () => {
@@ -58,15 +59,15 @@ test("serial mode: pipelines chain sequentially", async () => {
 
   // s4s2 depends on trigger
   const s4s2 = got.pipelines["deploy-example-s4s2"];
-  expect(s4s2.materials["deploy-example-pipeline-complete"]).toBeTruthy();
+  assert.ok(s4s2.materials["deploy-example-pipeline-complete"]);
 
   // de depends on s4s2
   const de = got.pipelines["deploy-example-de"];
-  expect(de.materials["deploy-example-s4s2-pipeline-complete"]).toBeTruthy();
+  assert.ok(de.materials["deploy-example-s4s2-pipeline-complete"]);
 
   // us depends on de
   const us = got.pipelines["deploy-example-us"];
-  expect(us.materials["deploy-example-de-pipeline-complete"]).toBeTruthy();
+  assert.ok(us.materials["deploy-example-de-pipeline-complete"]);
 });
 
 test("parallel mode: all pipelines depend on trigger only", async () => {
@@ -77,13 +78,13 @@ test("parallel mode: all pipelines depend on trigger only", async () => {
   const us = got.pipelines["deploy-example-us"];
 
   // All depend on trigger
-  expect(s4s2.materials["deploy-example-pipeline-complete"]).toBeTruthy();
-  expect(de.materials["deploy-example-pipeline-complete"]).toBeTruthy();
-  expect(us.materials["deploy-example-pipeline-complete"]).toBeTruthy();
+  assert.ok(s4s2.materials["deploy-example-pipeline-complete"]);
+  assert.ok(de.materials["deploy-example-pipeline-complete"]);
+  assert.ok(us.materials["deploy-example-pipeline-complete"]);
 
   // None depend on each other
-  expect(de.materials["deploy-example-s4s2-pipeline-complete"]).toBeFalsy();
-  expect(us.materials["deploy-example-de-pipeline-complete"]).toBeFalsy();
+  assert.ok(!de.materials["deploy-example-s4s2-pipeline-complete"]);
+  assert.ok(!us.materials["deploy-example-de-pipeline-complete"]);
 });
 
 test("exclude region: removes job but keeps group", async () => {
@@ -92,9 +93,9 @@ test("exclude region: removes job but keeps group", async () => {
   const st = got.pipelines["deploy-example-st"];
   const jobs = Object.keys(st.stages[0].deploy.jobs);
 
-  expect(jobs.includes("deploy-customer-2")).toBe(false);
-  expect(jobs.includes("deploy-customer-1")).toBe(true);
-  expect(jobs.includes("deploy-customer-7")).toBe(true);
+  assert.equal(jobs.includes("deploy-customer-2"), false);
+  assert.equal(jobs.includes("deploy-customer-1"), true);
+  assert.equal(jobs.includes("deploy-customer-7"), true);
 });
 
 test("exclude all regions in group: skips entire group", async () => {
@@ -103,8 +104,8 @@ test("exclude all regions in group: skips entire group", async () => {
     false,
   );
 
-  expect(got.pipelines["deploy-example-st"]).toBeFalsy();
-  expect(got.pipelines["deploy-example-de"]).toBeTruthy();
+  assert.ok(!got.pipelines["deploy-example-st"]);
+  assert.ok(got.pipelines["deploy-example-de"]);
 });
 
 test("include region: adds default-excluded group", async () => {
@@ -113,33 +114,40 @@ test("include region: adds default-excluded group", async () => {
     false,
   );
 
-  expect(got.pipelines["deploy-example-control"]).toBeTruthy();
+  assert.ok(got.pipelines["deploy-example-control"]);
 });
 
 test("rollback pipeline structure", async () => {
   const got = await render_fixture("pipedream/rollback.jsonnet", false);
 
   const rollback = got.pipelines["rollback-example"];
-  expect(rollback).toBeTruthy();
-  expect(rollback.stages.length).toBe(3);
-  expect(rollback.environment_variables.ROLLBACK_STAGE).toBe("deploy");
-  expect(rollback.environment_variables.REGION_PIPELINE_FLAGS).toBeTruthy();
-  expect(rollback.environment_variables.ALL_PIPELINE_FLAGS).toBeTruthy();
+  assert.ok(rollback);
+  assert.equal(rollback.stages.length, 3);
+  assert.equal(rollback.environment_variables.ROLLBACK_STAGE, "deploy");
+  assert.ok(rollback.environment_variables.REGION_PIPELINE_FLAGS);
+  assert.ok(rollback.environment_variables.ALL_PIPELINE_FLAGS);
 });
 
 test("rollback: invalid stage errors", () => {
-  expect(() =>
-    get_fixture_content("pipedream/rollback-bad-stage.failing.jsonnet", false),
-  ).toThrow("Stage 'this-stage-does-not-exist' does not exist");
+  assert.throws(
+    () =>
+      get_fixture_content(
+        "pipedream/rollback-bad-stage.failing.jsonnet",
+        false,
+      ),
+    /Stage 'this-stage-does-not-exist' does not exist/,
+  );
 });
 
 test("rollback: invalid final stage errors", () => {
-  expect(() =>
-    get_fixture_content(
-      "pipedream/rollback-bad-final-stage.failing.jsonnet",
-      false,
-    ),
-  ).toThrow("Stage 'this-stage-does-not-exist' does not exist");
+  assert.throws(
+    () =>
+      get_fixture_content(
+        "pipedream/rollback-bad-final-stage.failing.jsonnet",
+        false,
+      ),
+    /Stage 'this-stage-does-not-exist' does not exist/,
+  );
 });
 
 test("rollback: final_pipeline anchors material on an earlier group", async () => {
@@ -149,50 +157,56 @@ test("rollback: final_pipeline anchors material on an earlier group", async () =
   );
 
   const rollback = got.pipelines["rollback-example"];
-  expect(rollback).toBeTruthy();
+  assert.ok(rollback);
   // Material watches the `us` group's final stage, not the default last group.
-  expect(
-    rollback.materials["deploy-example-us-pipeline-complete"],
-  ).toBeTruthy();
-  expect(
+  assert.ok(rollback.materials["deploy-example-us-pipeline-complete"]);
+  assert.equal(
     rollback.materials["deploy-example-us-pipeline-complete"].pipeline,
-  ).toBe("deploy-example-us");
-  expect(rollback.materials["deploy-example-us-pipeline-complete"].stage).toBe(
+    "deploy-example-us",
+  );
+  assert.equal(
+    rollback.materials["deploy-example-us-pipeline-complete"].stage,
     "pipeline-complete",
   );
   // Rollback still re-runs every region pipeline.
-  expect(
+  assert.ok(
     rollback.environment_variables.REGION_PIPELINE_FLAGS.includes(
       "deploy-example-st",
     ),
-  ).toBeTruthy();
-  expect(rollback.environment_variables.ALLOW_MISSING_FLAGS).toBe(
+  );
+  assert.equal(
+    rollback.environment_variables.ALLOW_MISSING_FLAGS,
     "--allow-missing",
   );
 });
 
 test("rollback: unknown final_pipeline errors", () => {
-  expect(() =>
-    get_fixture_content(
-      "pipedream/rollback-bad-final-pipeline.failing.jsonnet",
-      false,
-    ),
-  ).toThrow("not found in service pipelines");
+  assert.throws(
+    () =>
+      get_fixture_content(
+        "pipedream/rollback-bad-final-pipeline.failing.jsonnet",
+        false,
+      ),
+    /not found in service pipelines/,
+  );
 });
 
 test("conflicting stage properties across regions errors", () => {
-  expect(() =>
-    get_fixture_content(
-      "pipedream/stage-props-conflict.failing.jsonnet",
-      false,
-    ),
-  ).toThrow("conflicting stage properties across regions in group");
+  assert.throws(
+    () =>
+      get_fixture_content(
+        "pipedream/stage-props-conflict.failing.jsonnet",
+        false,
+      ),
+    /conflicting stage properties across regions in group/,
+  );
 });
 
 test("merged stage objects (missing comma) errors", () => {
-  expect(() =>
-    get_fixture_content("pipedream/merged-stages.failing.jsonnet", false),
-  ).toThrow("each stage must have exactly one key");
+  assert.throws(
+    () => get_fixture_content("pipedream/merged-stages.failing.jsonnet", false),
+    /each stage must have exactly one key/,
+  );
 });
 
 test("all pipelines end with pipeline-complete stage", async () => {
@@ -201,8 +215,10 @@ test("all pipelines end with pipeline-complete stage", async () => {
   for (const [name, pipeline] of Object.entries(got.pipelines)) {
     const lastStage = pipeline.stages[pipeline.stages.length - 1];
     const lastStageName = Object.keys(lastStage)[0];
-    expect(lastStageName, `${name} should end with pipeline-complete`).toBe(
+    assert.equal(
+      lastStageName,
       "pipeline-complete",
+      `${name} should end with pipeline-complete`,
     );
   }
 });

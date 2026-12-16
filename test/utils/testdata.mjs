@@ -1,7 +1,7 @@
 import * as fs from "node:fs/promises";
 import * as path from "path";
 import { execSync } from "node:child_process";
-import { expect } from "vitest";
+import assert from "node:assert/strict";
 
 export function get_fixture_content(filename, outputfiles) {
   const buff = execSync(
@@ -41,13 +41,13 @@ export async function assert_testdata(filename, outputfiles = true) {
   const want = wantBuff.toString();
 
   // Deep Equal with give more helpful diffs
-  expect(JSON.parse(got)).toStrictEqual(JSON.parse(want));
+  assert.deepEqual(JSON.parse(got), JSON.parse(want));
   // We still want the golden to match exactly
-  expect(got).toBe(want);
+  assert.equal(got, want);
 }
 
 function check_gocd_structure(config) {
-  expect(Object.keys(config)).toStrictEqual(["format_version", "pipelines"]);
+  assert.deepEqual(Object.keys(config), ["format_version", "pipelines"]);
 }
 
 export async function assert_gocd_structure(filename, outputfiles) {
