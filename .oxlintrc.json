@@ -1,6 +1,5 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["eslint", "vitest"],
+  "plugins": ["eslint"],
   "categories": {
     "correctness": "error"
   },
@@ -23,15 +22,38 @@
     "no-var": "error",
     "no-eval": "error",
     "default-case": "error",
-    "vitest/expect-expect": [
+    "no-restricted-imports": [
       "error",
       {
-        "assertFunctionNames": [
-          "expect",
-          "assert_testdata",
-          "assert_gocd_structure"
+        "paths": [
+          {
+            "name": "node:test",
+            "message": "Import test from test/utils/test.mjs and use the assert it passes."
+          },
+          {
+            "name": "node:assert",
+            "message": "Import test from test/utils/test.mjs and use the assert it passes."
+          },
+          {
+            "name": "node:assert/strict",
+            "message": "Import test from test/utils/test.mjs and use the assert it passes."
+          },
+          {
+            "name": "assert",
+            "message": "Import test from test/utils/test.mjs and use the assert it passes."
+          },
+          {
+            "name": "assert/strict",
+            "message": "Import test from test/utils/test.mjs and use the assert it passes."
+          }
         ]
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["test/utils/test.mjs"],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ]
 }
