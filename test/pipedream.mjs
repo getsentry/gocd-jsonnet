@@ -1,13 +1,12 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "./utils/test.mjs";
 import { render_fixture, get_fixture_content } from "./utils/testdata.mjs";
 
-test("autodeploy: no trigger pipeline", async () => {
+test("autodeploy: no trigger pipeline", async (assert) => {
   const got = await render_fixture("pipedream/basic-autodeploy.jsonnet", false);
   assert.ok(!got.pipelines["deploy-example"]);
 });
 
-test("manual deploy: has trigger pipeline with correct materials", async () => {
+test("manual deploy: has trigger pipeline with correct materials", async (assert) => {
   const got = await render_fixture("pipedream/basic-manual.jsonnet", false);
   const trigger = got.pipelines["deploy-example"];
 
@@ -16,7 +15,7 @@ test("manual deploy: has trigger pipeline with correct materials", async () => {
   assert.equal(trigger.stages.length, 1);
 });
 
-test("generates pipeline per group in correct order", async () => {
+test("generates pipeline per group in correct order", async (assert) => {
   const got = await render_fixture("pipedream/basic-autodeploy.jsonnet", false);
 
   const pipelineNames = Object.keys(got.pipelines).filter((name) =>
@@ -31,7 +30,7 @@ test("generates pipeline per group in correct order", async () => {
   assert.equal(pipelineNames.includes("deploy-example-control"), false);
 });
 
-test("multi-region group has parallel jobs for each region", async () => {
+test("multi-region group has parallel jobs for each region", async (assert) => {
   const got = await render_fixture("pipedream/basic-autodeploy.jsonnet", false);
 
   // st group has customer-1, customer-2, customer-7
@@ -44,7 +43,7 @@ test("multi-region group has parallel jobs for each region", async () => {
   ]);
 });
 
-test("single-region group has one job", async () => {
+test("single-region group has one job", async (assert) => {
   const got = await render_fixture("pipedream/basic-autodeploy.jsonnet", false);
 
   const de = got.pipelines["deploy-example-de"];
@@ -54,7 +53,7 @@ test("single-region group has one job", async () => {
   assert.deepEqual(deJobs, ["deploy"]);
 });
 
-test("serial mode: pipelines chain sequentially", async () => {
+test("serial mode: pipelines chain sequentially", async (assert) => {
   const got = await render_fixture("pipedream/basic-manual.jsonnet", false);
 
   // s4s2 depends on trigger
@@ -70,7 +69,7 @@ test("serial mode: pipelines chain sequentially", async () => {
   assert.ok(us.materials["deploy-example-de-pipeline-complete"]);
 });
 
-test("parallel mode: all pipelines depend on trigger only", async () => {
+test("parallel mode: all pipelines depend on trigger only", async (assert) => {
   const got = await render_fixture("pipedream/parallel-mode.jsonnet", false);
 
   const s4s2 = got.pipelines["deploy-example-s4s2"];
@@ -87,7 +86,7 @@ test("parallel mode: all pipelines depend on trigger only", async () => {
   assert.ok(!us.materials["deploy-example-de-pipeline-complete"]);
 });
 
-test("exclude region: removes job but keeps group", async () => {
+test("exclude region: removes job but keeps group", async (assert) => {
   const got = await render_fixture("pipedream/exclude-region.jsonnet", false);
 
   const st = got.pipelines["deploy-example-st"];
@@ -98,7 +97,7 @@ test("exclude region: removes job but keeps group", async () => {
   assert.equal(jobs.includes("deploy-customer-7"), true);
 });
 
-test("exclude all regions in group: skips entire group", async () => {
+test("exclude all regions in group: skips entire group", async (assert) => {
   const got = await render_fixture(
     "pipedream/exclude-entire-group.jsonnet",
     false,
@@ -108,7 +107,7 @@ test("exclude all regions in group: skips entire group", async () => {
   assert.ok(got.pipelines["deploy-example-de"]);
 });
 
-test("include region: adds default-excluded group", async () => {
+test("include region: adds default-excluded group", async (assert) => {
   const got = await render_fixture(
     "pipedream/include-default-excluded.jsonnet",
     false,
@@ -117,7 +116,7 @@ test("include region: adds default-excluded group", async () => {
   assert.ok(got.pipelines["deploy-example-control"]);
 });
 
-test("rollback pipeline structure", async () => {
+test("rollback pipeline structure", async (assert) => {
   const got = await render_fixture("pipedream/rollback.jsonnet", false);
 
   const rollback = got.pipelines["rollback-example"];
@@ -128,7 +127,7 @@ test("rollback pipeline structure", async () => {
   assert.ok(rollback.environment_variables.ALL_PIPELINE_FLAGS);
 });
 
-test("rollback: invalid stage errors", () => {
+test("rollback: invalid stage errors", (assert) => {
   assert.throws(
     () =>
       get_fixture_content(
@@ -139,7 +138,7 @@ test("rollback: invalid stage errors", () => {
   );
 });
 
-test("rollback: invalid final stage errors", () => {
+test("rollback: invalid final stage errors", (assert) => {
   assert.throws(
     () =>
       get_fixture_content(
@@ -150,7 +149,7 @@ test("rollback: invalid final stage errors", () => {
   );
 });
 
-test("rollback: final_pipeline anchors material on an earlier group", async () => {
+test("rollback: final_pipeline anchors material on an earlier group", async (assert) => {
   const got = await render_fixture(
     "pipedream/rollback-final-pipeline-override.jsonnet",
     false,
@@ -180,7 +179,7 @@ test("rollback: final_pipeline anchors material on an earlier group", async () =
   );
 });
 
-test("rollback: unknown final_pipeline errors", () => {
+test("rollback: unknown final_pipeline errors", (assert) => {
   assert.throws(
     () =>
       get_fixture_content(
@@ -191,7 +190,7 @@ test("rollback: unknown final_pipeline errors", () => {
   );
 });
 
-test("conflicting stage properties across regions errors", () => {
+test("conflicting stage properties across regions errors", (assert) => {
   assert.throws(
     () =>
       get_fixture_content(
@@ -202,14 +201,14 @@ test("conflicting stage properties across regions errors", () => {
   );
 });
 
-test("merged stage objects (missing comma) errors", () => {
+test("merged stage objects (missing comma) errors", (assert) => {
   assert.throws(
     () => get_fixture_content("pipedream/merged-stages.failing.jsonnet", false),
     /each stage must have exactly one key/,
   );
 });
 
-test("all pipelines end with pipeline-complete stage", async () => {
+test("all pipelines end with pipeline-complete stage", async (assert) => {
   const got = await render_fixture("pipedream/basic-autodeploy.jsonnet", false);
 
   for (const [name, pipeline] of Object.entries(got.pipelines)) {

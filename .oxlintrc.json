@@ -21,6 +21,39 @@
     "no-unused-vars": ["error", { "caughtErrors": "none" }],
     "no-var": "error",
     "no-eval": "error",
-    "default-case": "error"
-  }
+    "default-case": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "node:test",
+            "message": "Import test from test/utils/test.mjs and use the assert it passes."
+          },
+          {
+            "name": "node:assert",
+            "message": "Import test from test/utils/test.mjs and use the assert it passes."
+          },
+          {
+            "name": "node:assert/strict",
+            "message": "Import test from test/utils/test.mjs and use the assert it passes."
+          },
+          {
+            "name": "assert",
+            "message": "Import test from test/utils/test.mjs and use the assert it passes."
+          },
+          {
+            "name": "assert/strict",
+            "message": "Import test from test/utils/test.mjs and use the assert it passes."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["test/utils/test.mjs"],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ]
 }

@@ -8,7 +8,12 @@ See [AGENTS.md](../AGENTS.md) for the commands that run the tests.
 CI installs the same versions. The tests and lint checks have no npm dependencies.
 
 `mise run test` runs `node --test test/*.mjs`. Helpers in `test/utils/` and fixture data
-are not test files. Use `node:assert/strict` for assertions.
+are not test files.
+
+Import `test` from `test/utils/test.mjs`, not `node:test`. It passes each test an
+`assert` with `ok`, `equal`, `deepEqual`, and `throws` from `node:assert/strict`,
+and fails a test that runs no assertion. Oxlint rejects direct imports of
+`node:test` and `node:assert`. Pass `assert` to helpers such as `assert_testdata`.
 
 `mise run lint` runs Oxlint for JavaScript, Oxfmt for supported source,
 configuration, and documentation files, and `jsonnetfmt --test` and `jsonnet-lint`
