@@ -4,7 +4,7 @@ Jsonnet libraries in `libs/` that generate GoCD pipelines for getsentry services
 
 ## Commands
 
-- `devenv sync`: install mise and the tools pinned in `mise.toml`. Where mise is installed, `mise run setup` does the same.
+- `mise run setup`: install the tools pinned in `mise.toml`.
 - `mise run test`: render the fixtures with `jsonnet` and compare them with the goldens, using `node --test`.
 - `mise run lint`: Oxlint, Oxfmt, `jsonnetfmt --test`, and `jsonnet-lint`. CI runs it.
 - `mise run fmt`: apply Oxlint fixes, Oxfmt formatting, and `jsonnetfmt`.
